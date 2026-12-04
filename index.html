@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket board by person</title>
+<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c2330;--mute:#677080;--line:#e3e1da;--soft:#f0eee8;--acc:#0f6e6e;--accs:#e2efee;
+--ok:#1b6b34;--okb:#e0f2e5;--wait:#7a5410;--waitb:#fbf0d8;--esc:#9b2c22;--escb:#fbe4e1;--op:#34445e;--opb:#e9edf4}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.45 Satoshi,system-ui,sans-serif}
+a{color:inherit}
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px}
+.top h1{font-size:18px;margin:0}.tr{display:flex;justify-content:space-between;align-items:center;gap:12px}.rfw{display:flex;align-items:center;gap:10px}.rfm{color:var(--mute);font-size:12.5px}.rfb{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:6px 14px;cursor:pointer}.rfb:hover{background:#0b5858}.rfb:disabled{opacity:.6;cursor:default}.top p{margin:2px 0 0;color:var(--mute);font-size:12.5px}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 62px)}
+aside{border-right:1px solid var(--line);background:var(--card);padding:12px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 8px 6px}
+aside button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13.5px}
+aside button:hover{background:var(--soft)}
+aside button.act{background:var(--acc);color:#fff}
+aside button small{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mute);white-space:nowrap}
+aside button.act small{color:#d6ecea}
+aside button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.pick{display:none}
+aside h2 .lbh{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px}
+aside button.lb{justify-content:flex-start;gap:10px;padding:7px 10px}
+aside button.lb .rk{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--soft);color:var(--mute)}
+aside button.lb.top1 .rk{background:#e8c25a;color:#3d2e00}aside button.lb.top2 .rk{background:#cfd4da;color:#2b3138}aside button.lb.top3 .rk{background:#d9a679;color:#3a2210}
+aside button.lb .lbn{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+aside button.lb .lbt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+aside button.lb .bar{height:4px;border-radius:2px;background:var(--soft);overflow:hidden}aside button.lb .bar i{display:block;height:100%;background:var(--acc)}
+aside button.lb small{text-align:right;line-height:1.25}aside button.lb small b{color:var(--ink);font-size:13px}
+aside button.lb.act .rk{box-shadow:0 0 0 2px #fff}aside button.lb.act .bar{background:rgba(255,255,255,.25)}aside button.lb.act .bar i{background:#fff}aside button.lb.act small b{color:#fff}
+main{padding:20px 28px 60px;min-width:0}
+.ph{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.ph h2{margin:0;font-size:22px}.ph span{color:var(--mute);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.kpi{all:unset;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start}
+.kpi:hover{border-color:var(--acc)}.kpi.act{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}.kpi span{font-size:12px;color:var(--mute)}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tools input{font:inherit;border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:240px;flex:1;max-width:380px;background:var(--card)}
+.tools .n{color:var(--mute);font-size:12.5px}
+.tools button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 10px;cursor:pointer}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fixed}
+th[data-k=n]{width:70px}th[data-k=s]{width:170px}th[data-k=o],th[data-k=w]{width:170px}th[data-k=rc]{width:230px}.rcd b{font-weight:700}
+.rch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.rch button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer}.rch button.act{background:var(--acc);border-color:var(--acc);color:#fff}.rch button small{opacity:.7;margin-left:4px}.rnote{color:var(--mute);font-size:12.5px;margin:-6px 0 8px}.qb{font-size:11.5px;font-weight:700;color:var(--esc)}th[data-k=cb]{width:190px}th[data-k=d]{width:90px}
+th{position:sticky;top:0;background:#faf9f6;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:700;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+th[data-k]:hover{color:var(--ink)}th .ar{font-size:10px;margin-left:3px}
+td{padding:9px 12px;border-bottom:1px solid var(--soft);vertical-align:top}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfaf7}
+td.num{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.tt{overflow-wrap:anywhere}td.tt a{text-decoration:none}td.tt a:hover{color:var(--acc);text-decoration:underline}
+td.mu{color:var(--mute);white-space:nowrap}td.dt{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+tr.isdone td.tt a{color:var(--mute)}
+.st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.st.done{background:var(--okb);color:var(--ok)}.st.res{background:var(--waitb);color:var(--wait)}.st.esc{background:var(--escb);color:var(--esc)}.st.wt{background:#efe8f7;color:#5b3a86}.st.fix{background:#e6f0f5;color:#2f5d73}.st.open{background:var(--opb);color:var(--op)}
+.bs{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.tag{display:inline-block;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:3px 4px 0 0}
+.tag.me{color:var(--acc);border-color:#b8d8d6}
+.gp{margin-bottom:22px}.gh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;flex-wrap:wrap}.gh h3{margin:0;font-size:16px}.gc{font-weight:700;font-variant-numeric:tabular-nums;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--opb);color:var(--op)}.gp-es .gc{background:var(--escb);color:var(--esc)}.gp-dn .gc{background:var(--okb);color:var(--ok)}.gn{color:var(--mute);font-size:12.5px}
+.empty{padding:20px;text-align:center;color:var(--mute)}
+footer{color:var(--mute);font-size:12px;margin-top:18px;max-width:900px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .layout{display:block}aside{display:none}.pick{display:block;width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:12px}
+ main{padding:14px 14px 50px}.top{padding:12px 14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tools input{min-width:0;max-width:none;width:100%;flex-basis:100%}
+ table,thead,tbody,tr,td{display:block}thead{display:none}
+ tr{border-bottom:1px solid var(--line);padding:10px 12px}td{border:0;padding:2px 0}
+ td.num{display:inline-block;margin-right:6px}td.tt{display:inline}
+ td[data-l]::before{content:attr(data-l)': ';color:var(--mute);font-size:12px}
+}
+</style></head><body>
+<div class="top"><h1>Ticket board by person</h1>
+<p>Every ticket on Problem investigations, last read from the board on <span id="pt"></span> (read every hour). Status is what the board reports. Open tickets keep the owners from the Nov 23 checklist, or the board's assignee where one is set.</p></div>
+<div class="layout">
+<aside id="side" aria-label="People"></aside>
+<main>
+<select class="pick" id="pick" aria-label="Choose a person"></select>
+<div class="ph"><h2 id="who"></h2><span id="whosub"></span></div>
+<div class="kpis" id="kpis"></div>
+<div id="rch"></div><div class="tools"><input id="q" type="search" placeholder="Search ticket number, campus or person…" aria-label="Search"><span class="n" id="cnt"></span><button id="copy">Copy open list</button></div>
+<div id="grp"></div>
+<footer>Completed: closed on the board, with who closed it and the date. Resolved, not closed: the board marks it done or self-resolved but nobody closed it yet. Fix pending, nothing to do: the board's "Resolved, permanent fix pending" section; the problem is fixed and the reporter told, only the engineering fix is pending and the ticket closes by itself. Escalated: someone raised a blocker. Waiting on a team: the board's own "Waiting" section, a ticket handed to another team and waiting on them; it sits with Escalated here. Open: everything else (needs a human, bug, answered, running). "Rosie (automatic)" means the board closed it by itself; "Board (no name recorded)" means it was closed in the web app without a name. Not assigned lists every open ticket with nobody assigned now; "Was assigned to" shows who had it before when it came back to the queue (on the board or in the Nov 23 checklist), for example after an escalation. Recommended DRI (Not assigned only) is a proposal: the campus of the student on the ticket from TimeBack, else the campus on the ticket, else the reporter's campus, mapped to the Nov 23 checklist owners (Vijay's campuses to Himanshi, GT to Mark, Hari's high-school groups to the same campus's K–8 DRI). It does not look at workload. A person's view lists tickets they own and tickets they escalated that are still open; its Completed list shows only tickets that person closed.</footer>
+</main></div>
+<script src="data.js"></script>
+<script>
+let T=D.T; const ST={done:'Completed',res:'Resolved, not closed',esc:'Escalated',open:'Open',fix:'Fix pending, nothing to do'};
+const SYS=new Set(['Rosie (automatic)','Board (no name recorded)','Guilherme','Thiago','Marcelo','Victor Laurentino','Joao Gabriel',...((window.D&&D.ENG)||[])]);
+let ppl,team,unas,adm,views;const add=(p,k)=>{if(!p)return;(ppl[p]=ppl[p]||{o:0,d:0});ppl[p][k]++};
+function prep(){T=D.T;ppl={};(D.P||[]).forEach(p=>ppl[p]=ppl[p]||{o:0,d:0});T.forEach(t=>{if(t.s!=='done'&&t.s!=='fix')add(t.o,'o');if(t.s==='done')add(t.cb,'d')});
+team=Object.keys(ppl).filter(p=>!SYS.has(p)).sort((a,b)=>ppl[b].d-ppl[a].d||ppl[a].o-ppl[b].o||a.localeCompare(b));
+unas=T.filter(t=>t.s!=='done'&&t.s!=='fix'&&!t.o).length;adm=0;
+views=[['__all','Everyone',T.length+''],['__none','Not assigned',unas+' with no owner']]}
+prep();
+let rf='',cur='__all',flt='all',sort={k:'n',d:1};
+const lab=p=>`${ppl[p].o} open · ${ppl[p].d} done`;
+function side(){const b=(v,l,s)=>`<button data-v="${v}" class="${cur===v?'act':''}"><span>${l}</span><small>${s}</small></button>`;
+ document.getElementById('side').innerHTML='<h2>Board</h2>'+views.map(v=>b(...v)).join('')+'<h2>Leaderboard <span class="lbh">ranked by tickets completed</span></h2>'+(()=>{const mx=Math.max(1,...team.map(p=>ppl[p].d));let rk=0,prev=null;return team.map((p,i)=>{if(ppl[p].d!==prev){rk=i+1;prev=ppl[p].d}return `<button data-v="${p}" class="lb ${cur===p?'act':''} ${rk<=3&&ppl[p].d>0?'top top'+rk:''}"><span class="rk">${rk}</span><span class="lbn"><span class="lbt">${esc(p)}</span><span class="bar"><i style="width:${Math.round(ppl[p].d/mx*100)}%"></i></span></span><small><b>${ppl[p].d}</b> done<br>${ppl[p].o} open</small></button>`}).join('')})();
+ document.getElementById('pick').innerHTML='<optgroup label="Board">'+views.map(v=>`<option value="${v[0]}">${v[1]} (${v[2]})</option>`).join('')+'</optgroup><optgroup label="Leaderboard (tickets completed)">'+team.map((p,i)=>`<option value="${p}">${i+1}. ${p} (${lab(p)})</option>`).join('')+'</optgroup>';
+ document.getElementById('pick').value=cur}
+function base(){if(cur==='__all')return T;if(cur==='__none')return T.filter(t=>t.s!=='done'&&t.s!=='fix'&&!t.o);return T.filter(t=>(t.o===cur&&t.s!=='done')||t.cb===cur||(t.eb===cur&&t.s!=='done'))}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+function render(){
+ const B=base(),c=k=>B.filter(t=>t.s===k).length;
+ const person=!cur.startsWith('__');
+ const VN={__all:'Everyone',__none:'Not assigned'};document.getElementById('who').textContent=person?cur:VN[cur];
+ document.getElementById('whosub').textContent=person?`${B.length} tickets they own, completed or escalated`:({__all:'All tickets on the board',__none:'Not completed and nobody assigned now, including tickets that had an owner and came back to the queue'}[cur]);
+ const K=[['all','All tickets',B.length],['open','Open',c('open')],['res','Resolved, not closed',c('res')],['esc','Escalated or waiting',c('esc')],['fix','Fix pending, nothing to do',c('fix')],['done',person?'Completed by them':'Completed',person?B.filter(t=>t.s==='done'&&t.cb===cur).length:c('done')]];
+ if(cur==='__admin'&&!B.length){document.getElementById('kpis').innerHTML='';document.getElementById('grp').innerHTML='<div class="tbl"><div class="empty">Nothing back in the queue right now.</div></div>';document.getElementById('cnt').textContent='0 shown';return}
+ document.getElementById('kpis').innerHTML=K.map(k=>`<button class="kpi ${flt===k[0]?'act':''}" data-f="${k[0]}" aria-pressed="${flt===k[0]}"><b>${k[2]}</b><span>${k[1]}</span></button>`).join('');
+ const rcEl=document.getElementById('rch');if(cur==='__none'||cur==='__admin'){const cc={};B.forEach(t=>{const k=t.rc&&t.rc.p||'No match';cc[k]=(cc[k]||0)+1});const ks=Object.keys(cc).sort((a,b)=>cc[b]-cc[a]);rcEl.innerHTML='<p class="rnote">Recommended DRI (proposed, not assigned). Click a name to see only their suggestions.</p><div class="rch">'+['',...ks].map(k=>`<button data-r="${esc(k)}" class="${rf===k?'act':''}">${k||'All'}<small>${k?cc[k]:B.length}</small></button>`).join('')+'</div>';rcEl.style.display=''}else{rcEl.innerHTML='';rcEl.style.display='none'}
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ let R=B.filter(t=>flt==='all'||t.s===flt);
+ if(person&&flt==='done')R=R.filter(t=>t.cb===cur);
+ if(rf&&(cur==='__none'||cur==='__admin'))R=R.filter(t=>(t.rc&&t.rc.p||'No match')===rf);
+ if(q)R=R.filter(t=>(t.n+' '+t.t+' '+t.c+' '+t.o+' '+t.cb+' '+t.by).toLowerCase().includes(q));
+ const so={done:3,fix:2,res:1,esc:0,open:0};
+ const key={n:t=>t.n,t:t=>t.t.toLowerCase(),c:t=>t.c||'~',s:t=>so[t.s],o:t=>t.o||'~',w:t=>t.w||'~',rc:t=>(t.rc&&t.rc.p)||'~',cb:t=>t.ca||'',d:t=>t.d||''}[sort.k];
+ R=[...R].sort((a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*sort.d||a.n-b.n});
+ const cols=[['n','#'],['t','Ticket'],['s','Status'],...(person?[]:cur==='__none'?[['w','Was assigned to'],['rc','Recommended DRI']]:[['o','Owner']]),...((cur==='__admin'||cur==='__none')?[]:[['cb','Completed']]),['d','Opened']];
+ const hd=cols.map(([k,l])=>`<th data-k="${k}" aria-sort="${sort.k===k?(sort.d>0?'ascending':'descending'):'none'}">${l}${sort.k===k?`<span class="ar">${sort.d>0?'▲':'▼'}</span>`:''}</th>`).join('');
+ const row=t=>{const tags=[];if(t.c)tags.push(`<span class="tag">${esc(t.c)}</span>`);if(person){if(t.o===cur&&t.s!=='done')tags.push('<span class="tag me">Assigned to them</span>');if(t.cb===cur)tags.push('<span class="tag me">They completed it</span>');if(t.eb===cur)tags.push('<span class="tag me">They escalated it</span>')}
+  if(t.n===617)tags.push('<span class="tag">credential: loop in engineering</span>');
+  return `<tr class="${t.s==='done'?'isdone':''}"><td class="num">${t.n}</td><td class="tt"><a href="${t.u}" target="_blank" rel="noopener">${esc(t.t)}</a><div>${tags.join('')}</div></td><td data-l="Status"><span class="st ${t.sec==='waiting'?'wt':t.s}">${t.sec==='waiting'?'Waiting on a team':ST[t.s]}</span>${t.s==='esc'&&t.eb?`<span class="bs">by ${esc(t.eb)}</span>`:''}</td>${person?'':(cur==='__admin'||cur==='__none'?`<td class="mu" data-l="Was assigned to">${esc(t.w)||'—'}</td>`+`<td class="rcd" data-l="Recommended DRI">${t.rc&&t.rc.p?`<b>${esc(t.rc.p)}</b>`:'<span class="qb">No match</span>'}<span class="bs">${esc(t.rc?t.rc.why:'')}</span></td>`:`<td class="mu" data-l="Owner">${esc(t.o)||(t.q?'<span class="qb">Back in queue</span>':'—')}</td>`)}${(cur==='__admin'||cur==='__none')?'':`<td class="dt" data-l="Completed">${t.s==='done'?esc(t.cb)+' · '+fd(t.ca):'—'}</td>`}<td class="dt" data-l="Opened">${fd(t.d)||'—'}</td></tr>`};
+ const GR=[['op','Open',x=>x.s==='open'||x.s==='res','Includes tickets the board marks resolved but nobody closed yet.'],['es','Escalated and waiting on a team',x=>x.s==='esc','Waiting on a team means the board has handed it to another team (for example a GitHub issue) and is waiting for them.'],['fx','Resolved, permanent fix pending: nothing to do',x=>x.s==='fix','The problem is fixed and the reporter was told. Only the engineering fix is pending; the board closes the ticket by itself when it lands (or reopens it if it does not).'],['dn','Completed',x=>x.s==='done','']];
+ document.getElementById('grp').innerHTML=GR.map(([id,l,f,note])=>{const rr=R.filter(f);if(!rr.length&&flt!=='all')return '';
+  return `<section class="gp gp-${id}"><div class="gh"><h3>${l}</h3><span class="gc">${rr.length}</span>${note?`<span class="gn">${note}</span>`:''}</div>${rr.length?`<div class="tbl"><table><thead><tr>${hd}</tr></thead><tbody>${rr.map(row).join('')}</tbody></table></div>`:'<div class="tbl"><div class="empty">None.</div></div>'}</section>`}).join('')||'<div class="tbl"><div class="empty">No tickets match.</div></div>';
+ document.getElementById('cnt').textContent=R.length+' shown';
+}
+function go(v){cur=v;flt='all';rf='';side();render();try{history.replaceState(null,'',v==='__all'?location.pathname+location.search:'#'+encodeURIComponent(v))}catch(_){}window.scrollTo(0,0)}
+document.getElementById('side').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+document.getElementById('pick').onchange=e=>go(e.target.value);
+document.getElementById('kpis').onclick=e=>{const b=e.target.closest('.kpi');if(b){flt=b.dataset.f;render()}};
+document.getElementById('grp').onclick=e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;sort=sort.k===k?{k,d:-sort.d}:{k,d:k==='cb'?-1:1};render()};
+document.getElementById('q').oninput=render;
+document.getElementById('rch').onclick=e=>{const b=e.target.closest('button');if(b){rf=b.dataset.r;render()}};
+document.getElementById('copy').onclick=async e=>{const B=base().filter(t=>t.s!=='done'&&t.s!=='fix');const txt=(cur.startsWith('__')?'':cur+'\n')+B.map(t=>`#${t.n} ${t.t} — ${t.sec==='waiting'?'Waiting on a team':ST[t.s]}${cur==='__all'?' — '+(t.o||'not assigned'):''}${cur==='__admin'?' — was '+t.w:''}${(cur==='__admin'||cur==='__none')?' — recommended: '+(t.rc&&t.rc.p||'no match'):''}`).join('\n');
+ try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied'}catch(_){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');e.target.textContent='Copied'}catch(_){e.target.textContent='Copy failed'}ta.remove()}setTimeout(()=>e.target.textContent='Copy open list',1500)};
+const fmt=d=>new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+document.getElementById('pt').textContent=fmt(window.PULLED);
+
+let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(_){}
+cur=h==='__admin'?'__none':((ppl[h]&&!SYS.has(h))||h==='__none')?h:'__all';side();render();
+</script></body></html>
